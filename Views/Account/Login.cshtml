@@ -1,0 +1,345 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            margin: 0;
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .auth-master-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100vw;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Phần bên trái: Hero Visual */
+        .auth-hero-side {
+            flex: 1.2;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px;
+            color: #fff;
+        }
+
+        .auth-hero-side img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+            filter: contrast(1.1) brightness(0.8);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-logo {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 50px;
+            display: block;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .hero-content h1 {
+            font-size: 56px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero-content p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 450px;
+            line-height: 1.6;
+        }
+
+        /* Phần bên phải: Form Section */
+        .auth-form-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            background: #fff;
+        }
+
+        .form-container-inner {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .form-container-inner h2 {
+            font-size: 32px;
+            font-weight: 800;
+            color: #111;
+            margin-bottom: 12px;
+        }
+
+        .form-container-inner p.intro {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 15px;
+        }
+
+        /* Form styling */
+        .input-block {
+            margin-bottom: 24px;
+        }
+
+        .input-block label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-field-wrapper {
+            position: relative;
+        }
+
+        .input-field-wrapper i {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 16px;
+        }
+
+        .input-field-wrapper input {
+            width: 100%;
+            border: none;
+            border-bottom: 2px solid #eee;
+            padding: 12px 0 12px 30px;
+            font-size: 16px;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .input-field-wrapper input:focus {
+            outline: none;
+            border-color: #d70018;
+        }
+
+        .input-field-wrapper input:focus + i {
+            color: #d70018;
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 18px;
+            background: #d70018; /* Màu đỏ đồng bộ */
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .btn-auth:hover {
+            background: #b00014; /* Màu đỏ đậm hơn khi hover */
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(215, 0, 24, 0.2);
+        }
+
+        .forgot-password {
+            display: block;
+            text-align: right;
+            margin-top: -15px;
+            margin-bottom: 25px;
+        }
+
+        .forgot-password a {
+            color: #666;
+            font-size: 13px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .forgot-password a:hover {
+            color: #d70018;
+            text-decoration: underline;
+        }
+
+        /* Social Login Styling */
+        .social-login-divider {
+            display: flex;
+            align-items: center;
+            margin: 35px 0;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .social-login-divider::before,
+        .social-login-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #eee;
+        }
+
+        .social-login-divider span {
+            padding: 0 15px;
+        }
+
+        .social-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-social {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            background: #fff;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-social:hover {
+            background: #f8f9fa;
+            border-color: #bbb;
+            transform: translateY(-2px);
+        }
+
+        .btn-social img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .footer-action {
+            margin-top: 40px;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+
+        .footer-action a {
+            color: #d70018;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* Status Messages */
+        .status-box {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .status-error { background: #fff1f0; color: #cf1322; border: 1px solid #ffa39e; }
+        .status-success { background: #f6ffed; color: #389e0d; border: 1px solid #b7eb8f; }
+
+        @@media (max-width: 1024px) {
+            .auth-hero-side { display: none; }
+            .auth-form-side { flex: 1; }
+        }
+    </style>
+}
+
+<div class="auth-master-container">
+    <!-- Cánh trái: Hình ảnh & Slogan -->
+    <div class="auth-hero-side">
+        <img src="/images/auth/login_hero.png" alt="Tech Hero" />
+        <div class="hero-content">
+            <a href="/Home/TrangHome" class="hero-logo">SHOP ĐIỆN TỬ</a>
+            <h1>Trải nghiệm<br/>Kỷ nguyên mới<br/>về Công nghệ.</h1>
+            <p>Hàng ngàn sản phẩm công nghệ đỉnh cao đang chờ đón bạn. Đăng nhập để nhận ưu đãi dành riêng cho thành viên VIP.</p>
+        </div>
+    </div>
+
+    <!-- Cánh phải: Form đăng nhập -->
+    <div class="auth-form-side">
+        <div class="form-container-inner">
+            <h2>Đăng nhập</h2>
+            <p class="intro">Chào mừng bạn quay trở lại với Shop Điện Tử.</p>
+
+            <!-- ✅ Thông báo -->
+            @if (ViewBag.Error != null)
+            {
+                <div class="status-box status-error">
+                    <i class="fas fa-times-circle"></i> @ViewBag.Error
+                </div>
+            }
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="status-box status-success">
+                    <i class="fas fa-check-circle"></i> @TempData["Success"]
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="input-block">
+                    <label>Tài khoản Email</label>
+                    <div class="input-field-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="Nhập email của bạn" required />
+                    </div>
+                </div>
+
+                <div class="input-block">
+                    <label>Mật khẩu</label>
+                    <div class="input-field-wrapper">
+                        <i class="fas fa-shield-alt"></i>
+                        <input type="password" id="password" name="password" placeholder="Nhập mật khẩu" required />
+                    </div>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="/Account/ForgotPassword">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-auth">Đăng nhập tài khoản</button>
+            </form>
+
+            <div class="footer-action">
+                Bạn là người mới? <a href="/Account/Register">Đăng ký thành viên ngay</a>
+            </div>
+        </div>
+    </div>
+</div>

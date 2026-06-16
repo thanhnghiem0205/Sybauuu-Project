@@ -1,0 +1,342 @@
+@model Project.ViewModels.DanhGiaListViewModel
+
+@{
+    ViewData["Title"] = "Đánh giá sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .reviews-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .reviews-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .reviews-header h2 {
+            color: #d70018;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .rating-summary {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .average-rating {
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .average-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #d70018;
+            line-height: 1;
+        }
+
+        .average-stars {
+            font-size: 24px;
+            color: #ffd700;
+            margin: 10px 0;
+        }
+
+        .total-reviews {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .rating-breakdown {
+            flex: 1;
+        }
+
+        .rating-bar {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            gap: 10px;
+        }
+
+        .rating-label {
+            width: 60px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .rating-progress {
+            flex: 1;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .rating-fill {
+            height: 100%;
+            background-color: #ffd700;
+            transition: width 0.3s;
+        }
+
+        .rating-count {
+            width: 40px;
+            font-size: 14px;
+            color: #666;
+            text-align: right;
+        }
+
+        .review-item {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #d70018;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reviewer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #d70018;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .reviewer-details h4 {
+            margin: 0;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .review-date {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .review-stars {
+            color: #ffd700;
+            font-size: 18px;
+        }
+
+        .review-content {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .review-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .purchase-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .delete-review {
+            color: #d70018;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .delete-review:hover {
+            text-decoration: underline;
+        }
+
+        .no-reviews {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-reviews h3 {
+            color: #d70018;
+            margin-bottom: 10px;
+        }
+
+        .btn-add-review {
+            background: linear-gradient(to right, #d70018, #ff4d4d);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn-add-review:hover {
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+}
+
+<div class="reviews-container">
+    <div class="reviews-header">
+        <h2>Đánh giá sản phẩm</h2>
+        <p>Chia sẻ trải nghiệm của bạn với cộng đồng</p>
+    </div>
+
+    @if (Model.DanhGias.Any())
+    {
+        <div class="rating-summary">
+            <div class="average-rating">
+                <div class="average-score">@Model.TrungBinhSao</div>
+                <div class="average-stars">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (i <= Math.Round(Model.TrungBinhSao))
+                        {
+                            <span>★</span>
+                        }
+                        else
+                        {
+                            <span style="color: #ddd;">★</span>
+                        }
+                    }
+                </div>
+                <div class="total-reviews">@Model.TongSoDanhGia đánh giá</div>
+            </div>
+
+            <div class="rating-breakdown">
+                @for (int i = 5; i >= 1; i--)
+                {
+                    var count = i == 5 ? Model.SoDanhGia5Sao :
+                               i == 4 ? Model.SoDanhGia4Sao :
+                               i == 3 ? Model.SoDanhGia3Sao :
+                               i == 2 ? Model.SoDanhGia2Sao : Model.SoDanhGia1Sao;
+                    var percentage = Model.TongSoDanhGia > 0 ? (double)count / Model.TongSoDanhGia * 100 : 0;
+
+                    <div class="rating-bar">
+                        <div class="rating-label">@i sao</div>
+                        <div class="rating-progress">
+                            <div class="rating-fill" style="width: @percentage%"></div>
+                        </div>
+                        <div class="rating-count">@count</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="reviews-list">
+            @foreach (var review in Model.DanhGias)
+            {
+                <div class="review-item">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <div class="reviewer-avatar">
+                                @review.NguoiDungHoTen.Substring(0, 1).ToUpper()
+                            </div>
+                            <div class="reviewer-details">
+                                <h4>@review.NguoiDungHoTen</h4>
+                                <div class="review-date">@review.NgayDanhGia.ToString("dd/MM/yyyy HH:mm")</div>
+                            </div>
+                        </div>
+                        <div class="review-stars">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= review.SoSao)
+                                {
+                                    <span>★</span>
+                                }
+                                else
+                                {
+                                    <span style="color: #ddd;">★</span>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <div class="review-content">
+                        @review.NoiDung
+                    </div>
+
+                    <div class="review-footer">
+                        <div>
+                            @if (review.DaMua)
+                            {
+                                <span class="purchase-badge">✓ Đã mua</span>
+                            }
+                        </div>
+                        @if (User.Identity?.IsAuthenticated == true && 
+                             User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == review.NguoiDungId)
+                        {
+                            <form asp-action="Delete" method="post" style="display: inline;">
+                                <input type="hidden" name="id" value="@review.Id" />
+                                <button type="submit" class="delete-review" 
+                                        onclick="return confirm('Bạn có chắc muốn xóa đánh giá này?')">
+                                    Xóa đánh giá
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="no-reviews">
+            <h3>Chưa có đánh giá nào</h3>
+            <p>Hãy là người đầu tiên đánh giá sản phẩm này!</p>
+        </div>
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div style="text-align: center; margin-top: 30px;">
+            <a asp-controller="DanhGia" asp-action="Create" asp-route-id="@Model.ProductId" 
+               class="btn-add-review">
+                Viết đánh giá
+            </a>
+        </div>
+    }
+    else
+    {
+        <div style="text-align: center; margin-top: 30px;">
+            <p>Vui lòng <a href="@Url.Action("Login", "Account")">đăng nhập</a> để viết đánh giá</p>
+        </div>
+    }
+</div> 

@@ -1,0 +1,52 @@
+t@model Project.Models.DonHang
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+}
+<h2>Chi tiết đơn hàng #@Model.Id</h2>
+<p><b>Khách hàng:</b> @Model.NguoiDung?.HoTen</p>
+<p><b>Ngày đặt:</b> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+<p><b>Trạng thái:</b> @Model.TrangThai</p>
+<p><b>Địa chỉ giao hàng:</b> @Model.DiaChiGiaoHang</p>
+<p><b>Số điện thoại:</b> @Model.SoDienThoai</p>
+<p><b>Phương thức thanh toán:</b> @Model.PhuongThucThanhToan</p>
+<p><b>Ghi chú:</b> @Model.GhiChu</p>
+<h4>Sản phẩm trong đơn</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Tên sản phẩm</th>
+            <th>Số lượng</th>
+            <th>Giá bán</th>
+            <th>Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach(var item in Model.ChiTietDonHangs)
+    {
+        <tr>
+            <td>@item.Product?.Name</td>
+            <td>@item.SoLuong</td>
+            <td>@(item.GiaBan.ToString("N0")) đ</td>
+            <td>@((item.GiaBan * item.SoLuong).ToString("N0")) đ</td>
+        </tr>
+    }
+    </tbody>
+</table>
+<p><b>Tổng tiền:</b> @(Model.TongTien.ToString("N0")) đ</p>
+<div>
+    <a class="btn btn-secondary" href="@Url.Action("Orders", "Admin")">Quay lại danh sách</a>
+    @if(Model.TrangThai == "Chờ xử lý")
+    {
+        <form asp-action="ApproveOrder" asp-controller="Admin" method="post" style="display:inline">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-success">Duyệt đơn</button>
+        </form>
+    }
+    else if(Model.TrangThai == "Đến nhận hàng")
+    {
+        <form asp-action="CompleteOrder" asp-controller="Admin" method="post" style="display:inline">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-primary">Xác nhận thanh toán</button>
+        </form>
+    }
+</div> 

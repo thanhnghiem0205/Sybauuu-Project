@@ -1,0 +1,33 @@
+@page "{id}"
+@model Project.Pages.Admin.Products.DeleteModel
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+    <div class="card shadow-lg w-100" style="max-width: 600px;">
+        <div class="card-body">
+            <h2 class="text-center mb-4">Xóa sản phẩm</h2>
+            <div class="mb-3">
+                <strong>Tên sản phẩm:</strong> @Model.Product.Name
+            </div>
+            <div class="mb-3">
+                <strong>Mô tả:</strong> @Model.Product.Description
+            </div>
+            <div class="mb-3">
+                <strong>Giá:</strong> @Model.Product.Price.ToString("N0")
+            </div>
+            <div class="mb-3">
+                <strong>Số lượng:</strong> @Model.Product.Stock
+            </div>
+            <div class="mb-3">
+                <strong>Danh mục:</strong> @Model.Product.CategoryId
+            </div>
+            <form method="post">
+                <input type="hidden" asp-for="Product.Id" />
+                <button type="submit" class="btn btn-danger w-100">Xóa</button>
+                <a asp-page="Index" class="btn btn-secondary w-100 mt-2">Hủy</a>
+            </form>
+        </div>
+    </div>
+</div> 

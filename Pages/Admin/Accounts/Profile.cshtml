@@ -1,0 +1,39 @@
+@page
+@model Project.Pages.Admin.Accounts.ProfileModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân (Admin)";
+}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+    <div class="card shadow-lg w-100" style="max-width: 500px;">
+        <div class="card-body">
+            <h2 class="text-center mb-4">Thông tin cá nhân (Admin)</h2>
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Họ và tên</label>
+                    <input asp-for="UserInfo.HoTen" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input asp-for="UserInfo.Email" class="form-control" required readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số điện thoại</label>
+                    <input asp-for="UserInfo.SoDienThoai" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Địa chỉ</label>
+                    <input asp-for="UserInfo.DiaChi" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu mới (bỏ trống nếu không đổi)</label>
+                    <input asp-for="Password" type="password" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Lưu thay đổi</button>
+                <a asp-page="Index" class="btn btn-secondary w-100 mt-2">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+} 

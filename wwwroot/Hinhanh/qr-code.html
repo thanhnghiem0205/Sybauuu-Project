@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Code Thanh Toán</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .qr-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 400px;
+        }
+        
+        .qr-code {
+            width: 250px;
+            height: 250px;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+        }
+        
+        .qr-code::before {
+            content: "QR CODE";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            color: #999;
+        }
+        
+        .bank-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .bank-info h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .bank-info p {
+            margin: 8px 0;
+            color: #666;
+        }
+        
+        .bank-info strong {
+            color: #333;
+        }
+        
+        .logo {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="qr-container">
+        <div class="logo">🏦</div>
+        <h2>Thanh toán chuyển khoản</h2>
+        
+        <div class="qr-code">
+            <!-- QR Code sẽ được hiển thị ở đây -->
+        </div>
+        
+        <div class="bank-info">
+            <h3>Thông tin chuyển khoản</h3>
+            <p><strong>Ngân hàng:</strong> Vietcombank</p>
+            <p><strong>Chủ tài khoản:</strong> DINH ANH KHOA</p>
+            <p><strong>Số tài khoản:</strong> 777726112005</p>
+            <p><strong>Nội dung:</strong> Thanh toan don hang</p>
+        </div>
+        
+        <p style="color: #666; font-size: 14px;">
+            Quét mã QR để thanh toán nhanh chóng và an toàn
+        </p>
+    </div>
+</body>
+</html> 

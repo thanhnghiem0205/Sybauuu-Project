@@ -1,0 +1,326 @@
+@{
+    ViewBag.Title = "Đăng ký thành viên";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            margin: 0;
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .auth-master-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100vw;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Phần bên trái: Hero Visual (Đổi hướng gradient để khác biệt) */
+        .auth-hero-side {
+            flex: 1.2;
+            position: relative;
+            background: #111;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px;
+            color: #fff;
+        }
+
+        .auth-hero-side img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+            filter: contrast(1.2) brightness(0.9);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-logo {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 50px;
+            display: block;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .hero-content h1 {
+            font-size: 56px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero-content p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 450px;
+            line-height: 1.6;
+        }
+
+        /* Phần bên phải: Form Section */
+        .auth-form-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 60px;
+            background: #fff;
+            overflow-y: auto;
+        }
+
+        .form-container-inner {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .form-container-inner h2 {
+            font-size: 32px;
+            font-weight: 800;
+            color: #111;
+            margin-bottom: 8px;
+        }
+
+        .form-container-inner p.intro {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        /* Form Grid styling */
+        .input-row-flex {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-block {
+            margin-bottom: 20px;
+        }
+
+        .input-block label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: #111;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-field-wrapper {
+            position: relative;
+        }
+
+        .input-field-wrapper i {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ccc;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .input-field-wrapper input {
+            width: 100%;
+            border: none;
+            border-bottom: 1px solid #ddd;
+            padding: 10px 0 10px 25px;
+            font-size: 15px;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .input-field-wrapper input:focus {
+            outline: none;
+            border-color: #d70018;
+        }
+
+        .input-field-wrapper input:focus + i {
+            color: #d70018;
+        }
+
+        .btn-auth-action {
+            width: 100%;
+            padding: 18px;
+            background: #d70018;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .btn-auth-action:hover {
+            background: #b00014;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(215,0,0,0.2);
+        }
+
+        .footer-action {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+
+        .footer-action a {
+            color: #d70018;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* Error box */
+        .error-alert {
+            background: #fff1f0;
+            color: #cf1322;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            border-left: 4px solid #d70018;
+        }
+
+        @@media (max-width: 1024px) {
+            .auth-hero-side { display: none; }
+            .auth-form-side { padding: 40px 20px; }
+        }
+    </style>
+}
+
+<div class="auth-master-container">
+    <!-- Cánh trái Hero -->
+    <div class="auth-hero-side">
+        <img src="/images/auth/register_hero.png" alt="Register Tech Visual" />
+        <div class="hero-content">
+            <a href="/Home/TrangHome" class="hero-logo">SHOP ĐIỆN TỬ</a>
+            <h1>Trở thành<br/>một phần của<br/>Cộng đồng VIP.</h1>
+            <p>Đăng ký tài khoản để khám phá thế giới công nghệ không giới hạn và nhận ngay những đặc quyền hấp dẫn.</p>
+        </div>
+    </div>
+
+    <!-- Cánh phải Form -->
+    <div class="auth-form-side">
+        <div class="form-container-inner">
+            <h2>Tạo tài khoản</h2>
+            <p class="intro">Chỉ mất vài phút để bắt đầu hành trình của bạn.</p>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="error-alert">
+                    <i class="fas fa-exclamation-circle"></i> @ViewBag.Error
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Register" method="post" id="registerForm">
+                @Html.AntiForgeryToken()
+
+                <div class="input-block">
+                    <label>Họ và tên đầy đủ</label>
+                    <div class="input-field-wrapper">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="fullname" name="fullname" placeholder="Nhập họ tên của bạn" required minlength="2" />
+                    </div>
+                </div>
+
+                <div class="input-row-flex">
+                    <div class="input-block">
+                        <label>Email liên hệ</label>
+                        <div class="input-field-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" name="email" placeholder="email@@address.com" required />
+                        </div>
+                    </div>
+
+                    <div class="input-block">
+                        <label>Số điện thoại</label>
+                        <div class="input-field-wrapper">
+                            <i class="fas fa-mobile-alt"></i>
+                            <input type="tel" id="phone" name="phone" placeholder="09xx xxx xxx" pattern="[0-9]{10,11}" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-block">
+                    <label>Mật khẩu đăng nhập</label>
+                    <div class="input-field-wrapper">
+                        <i class="fas fa-shield-alt"></i>
+                        <input type="password" id="password" name="password" placeholder="Tối thiểu 10 ký tự mạnh" required minlength="10" />
+                    </div>
+                </div>
+
+                <div class="input-block">
+                    <label>Xác nhận mật khẩu</label>
+                    <div class="input-field-wrapper">
+                        <i class="fas fa-check-circle"></i>
+                        <input type="password" id="confirm" name="confirm" placeholder="Nhập lại mật khẩu" required />
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-auth-action">Đăng ký ngay</button>
+            </form>
+
+            <div class="footer-action">
+                Bạn đã có thẻ thành viên? <a href="/Account/Login">Quay lại Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const password = document.getElementById('password');
+        const confirm = document.getElementById('confirm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function validateForm() {
+            const val = password.value;
+            const isStrong = val.length >= 10 && /[A-Z]/.test(val) && /[a-z]/.test(val) && /[0-9]/.test(val) && /[!@@#$%^&*(),.?":{}|<>]/.test(val);
+            if (!isStrong) {
+                password.setCustomValidity('Yêu cầu: >= 10 ký tự, Chữ Hoa, Thường, Số và Ký hiệu đặc biệt.');
+            } else {
+                password.setCustomValidity('');
+            }
+
+            if (password.value !== confirm.value) {
+                confirm.setCustomValidity('Xác nhận mật khẩu không trùng khớp.');
+            } else {
+                confirm.setCustomValidity('');
+            }
+        }
+
+        [password, confirm].forEach(el => el.addEventListener('input', validateForm));
+
+        document.getElementById('registerForm').addEventListener('submit', function() {
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ĐANG TẠO HỒ SƠ...';
+            submitBtn.disabled = true;
+        });
+    });
+</script>

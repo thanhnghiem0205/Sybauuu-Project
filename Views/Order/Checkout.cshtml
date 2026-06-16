@@ -1,0 +1,487 @@
+@model Project.Controllers.CheckoutViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Thanh toán";
+}
+
+<style>
+    .checkout-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .checkout-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .checkout-form {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+    }
+
+    .form-textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .order-summary {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .order-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+    }
+
+    .order-item-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-right: 15px;
+    }
+
+    .order-item-details {
+        flex: 1;
+    }
+
+    .order-item-name {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .order-item-price {
+        color: #e74c3c;
+        font-weight: bold;
+    }
+
+    .order-item-quantity {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .summary-total {
+        border-top: 2px solid #667eea;
+        padding-top: 20px;
+        margin-top: 20px;
+        font-size: 20px;
+        font-weight: bold;
+        color: #e74c3c;
+        text-align: right;
+    }
+
+    .place-order-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 20px;
+        transition: transform 0.2s;
+    }
+
+    .place-order-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .alert-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    /* QR Code Modal Styles */
+    .qr-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+
+    .qr-modal-content {
+        background-color: #fefefe;
+        margin: 5% auto;
+        padding: 30px;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 500px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .qr-code-container {
+        background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin: 20px 0;
+        position: relative;
+    }
+
+    .qr-code-image {
+        width: 250px;
+        height: 250px;
+        margin: 0 auto 20px;
+        display: block;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .qr-info {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .qr-info h4 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 18px;
+    }
+
+    .qr-info p {
+        color: #666;
+        margin: 8px 0;
+        font-size: 14px;
+    }
+
+    .close-btn {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: background-color 0.3s;
+    }
+
+    .close-btn:hover {
+        background: #c0392b;
+    }
+
+    .payment-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border-left: 4px solid #007bff;
+    }
+
+    .payment-info h5 {
+        color: #007bff;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+
+    .payment-info p {
+        margin: 5px 0;
+        color: #666;
+        font-size: 14px;
+    }
+</style>
+
+<div class="checkout-container">
+    <div class="checkout-header">
+        <h1>💳 Thanh toán đơn hàng</h1>
+        <p>Vui lòng điền thông tin giao hàng</p>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <form method="post" action="/Order/PlaceOrder">
+        @Html.AntiForgeryToken()
+        
+        <div class="row">
+            <div class="col-md-8">
+                <div class="checkout-form">
+                    <h3>📋 Thông tin giao hàng</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Họ và tên *</label>
+                        <input type="text" name="FullName" class="form-input" required 
+                               value="@User.Identity?.Name" placeholder="Nhập họ và tên">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Số điện thoại *</label>
+                        <input type="tel" name="Phone" class="form-input" required 
+                               placeholder="Nhập số điện thoại">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Địa chỉ giao hàng *</label>
+                        <textarea name="Address" class="form-textarea" required 
+                                  placeholder="Nhập địa chỉ giao hàng chi tiết"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Phương thức vận chuyển</label>
+                        <div style="margin-top: 10px;">
+                            <div style="margin-bottom: 10px;">
+                                <label style="display: flex; align-items: center; cursor: pointer; font-weight: normal;">
+                                    <input type="radio" name="ShippingMethod" value="Tiêu chuẩn" checked 
+                                           style="margin-right: 8px; transform: scale(1.2);">
+                                    <span style="font-size: 16px;">🚚 Giao hàng tiêu chuẩn (3-5 ngày)</span>
+                                </label>
+                            </div>
+                            @if (ViewBag.HasFreeExpress)
+                            {
+                                <div style="margin-bottom: 10px;">
+                                    <label style="display: flex; align-items: center; cursor: pointer; font-weight: normal;">
+                                        <input type="radio" name="ShippingMethod" value="Hỏa tốc" 
+                                               style="margin-right: 8px; transform: scale(1.2);">
+                                        <span style="font-size: 16px;">⚡ Giao hàng hỏa tốc (2h) - <span class="badge bg-warning text-dark">MIỄN PHÍ</span> dành riêng cho bạn</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phương thức thanh toán *</label>
+                        <div style="margin-top: 10px;">
+                            <div style="margin-bottom: 10px;">
+                                <label style="display: flex; align-items: center; cursor: pointer; font-weight: normal;">
+                                    <input type="radio" name="PaymentMethod" value="Tiền mặt" checked 
+                                           style="margin-right: 8px; transform: scale(1.2);">
+                                    <span style="font-size: 16px;">💵 Thanh toán tiền mặt khi nhận hàng (COD)</span>
+                                </label>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <label style="display: flex; align-items: center; cursor: pointer; font-weight: normal;">
+                                    <input type="radio" name="PaymentMethod" value="Ngân hàng" 
+                                           style="margin-right: 8px; transform: scale(1.2);">
+                                    <span style="font-size: 16px;">🏦 Chuyển khoản ngân hàng</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea name="Note" class="form-textarea" 
+                                  placeholder="Ghi chú thêm về đơn hàng (không bắt buộc)"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="order-summary">
+                    <h3>🛒 Tóm tắt đơn hàng</h3>
+                    
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <div class="order-item">
+                            <img src="@item.ImageUrl" alt="@item.ProductName" class="order-item-image">
+                            <div class="order-item-details">
+                                <div class="order-item-name">@item.ProductName</div>
+                                <div class="order-item-price">@item.Price.ToString("N0")₫</div>
+                                <div class="order-item-quantity">Số lượng: @item.Quantity</div>
+                            </div>
+                        </div>
+                    }
+                    
+                    <div class="order-summary-details" style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
+                         <div class="d-flex justify-content-between mb-2">
+                             <span>Tạm tính:</span>
+                             <span>@Model.Cart.TotalPrice.ToString("N0")₫</span>
+                         </div>
+                         @if (ViewBag.DiscountAmount > 0)
+                         {
+                             <div class="d-flex justify-content-between mb-2 text-success fw-bold">
+                                 <span>Ưu đãi @Project.Models.LoyaltyHelper.GetRankName(ViewBag.UserRank):</span>
+                                 <span>-@ViewBag.DiscountAmount.ToString("N0")₫</span>
+                             </div>
+                         }
+                    </div>
+                    <div class="summary-total">
+                        <div>Tổng thanh toán: @ViewBag.FinalTotal.ToString("N0")₫</div>
+                    </div>
+                    
+                    <button type="submit" class="place-order-btn" id="placeOrderBtn">
+                        💳 Đặt hàng ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- QR Code Modal -->
+<div id="qrModal" class="qr-modal">
+    <div class="qr-modal-content">
+        <h3>🏦 Thanh toán chuyển khoản</h3>
+        
+        <div class="qr-code-container">
+            <div class="qr-code-image">
+                <img src="~/Hinhanh/QR.jpg" alt="QR Code Thanh Toán" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
+            </div>
+            
+            <div class="qr-info">
+                <h4>Thông tin chuyển khoản</h4>
+                <p><strong>Ngân hàng:</strong> Vietcombank</p>
+                <p><strong>Chủ tài khoản:</strong> DINH ANH KHOA</p>
+                <p><strong>Số tài khoản:</strong> 777726112005</p>
+                <p><strong>Số tiền:</strong> <span id="paymentAmount"></span>₫</p>
+                <p><strong>Nội dung:</strong> Thanh toan don hang</p>
+            </div>
+        </div>
+        
+        <div class="payment-info">
+            <h5>📋 Hướng dẫn thanh toán</h5>
+            <p>1. Mở ứng dụng ngân hàng trên điện thoại</p>
+            <p>2. Quét mã QR code bên trên</p>
+            <p>3. Kiểm tra thông tin và xác nhận thanh toán</p>
+            <p>4. Đơn hàng sẽ được xử lý sau khi nhận được thanh toán</p>
+        </div>
+        
+        <button class="close-btn" onclick="closeQRModal()">Đóng</button>
+    </div>
+</div>
+
+<script>
+    // Validation form
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const fullName = document.querySelector('input[name="FullName"]').value.trim();
+        const phone = document.querySelector('input[name="Phone"]').value.trim();
+        const address = document.querySelector('textarea[name="Address"]').value.trim();
+        const paymentMethod = document.querySelector('input[name="PaymentMethod"]:checked');
+        
+        if (!fullName || !phone || !address) {
+            e.preventDefault();
+            alert('Vui lòng điền đầy đủ thông tin bắt buộc!');
+            return false;
+        }
+        
+        if (!paymentMethod) {
+            e.preventDefault();
+            alert('Vui lòng chọn phương thức thanh toán!');
+            return false;
+        }
+        
+        // Validate phone number
+        const phoneRegex = /^[0-9]{10,11}$/;
+        if (!phoneRegex.test(phone)) {
+            e.preventDefault();
+            alert('Số điện thoại không hợp lệ!');
+            return false;
+        }
+        
+        // Check if payment method is bank transfer
+        if (paymentMethod.value === 'Ngân hàng') {
+            e.preventDefault();
+            showQRModal();
+            return false;
+        }
+    });
+    
+    // Show QR Modal
+    function showQRModal() {
+        const modal = document.getElementById('qrModal');
+        const amount = document.getElementById('paymentAmount');
+        const totalPrice = @ViewBag.FinalTotal;
+        
+        amount.textContent = totalPrice.toLocaleString();
+        modal.style.display = 'block';
+    }
+    
+    // Close QR Modal
+    function closeQRModal() {
+        const modal = document.getElementById('qrModal');
+        modal.style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('qrModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    }
+    
+    // Handle payment method change
+    document.querySelectorAll('input[name="PaymentMethod"]').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            const placeOrderBtn = document.getElementById('placeOrderBtn');
+            if (this.value === 'Ngân hàng') {
+                placeOrderBtn.textContent = '🏦 Xem QR Code';
+            } else {
+                placeOrderBtn.textContent = '💳 Đặt hàng ngay';
+            }
+        });
+    });
+</script> 

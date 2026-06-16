@@ -1,0 +1,71 @@
+@page
+@model Project.Pages.Admin.Products.CreateModel
+@{
+    ViewData["Title"] = "Thêm sản phẩm";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Thêm sản phẩm mới</h3>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger">@Model.ErrorMessage</div>
+                    }
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="Product_Name" class="form-label">Tên sản phẩm *</label>
+                            <input type="text" class="form-control" id="Product_Name" name="Product.Name" required />
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Product_Description" class="form-label">Mô tả *</label>
+                            <textarea class="form-control" id="Product_Description" name="Product.Description" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Product_Price" class="form-label">Giá *</label>
+                            <input type="number" class="form-control" id="Product_Price" name="Product.Price" min="0" step="1000" required />
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Product_Stock" class="form-label">Số lượng *</label>
+                            <input type="number" class="form-control" id="Product_Stock" name="Product.Stock" min="0" required />
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Product_CategoryId" class="form-label">Danh mục *</label>
+                            <select class="form-control" id="Product_CategoryId" name="Product.CategoryId" required>
+                                <option value="">-- Chọn danh mục --</option>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.Id">@cat.Name</option>
+                                }
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="ImageFile" class="form-label">Ảnh sản phẩm</label>
+                            <input type="file" class="form-control" id="ImageFile" name="ImageFile" accept="image/*" />
+                            <small class="text-muted">Chọn file ảnh (JPG, PNG, GIF). Tối đa 10MB</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">Thêm sản phẩm</button>
+                            <a asp-page="Index" class="btn btn-secondary">Quay lại</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

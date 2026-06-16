@@ -1,0 +1,22 @@
+@model IEnumerable<Project.Models.Product>
+
+<h2>Kết quả tìm kiếm</h2>
+@if (!Model.Any())
+{
+    <p>Không tìm thấy sản phẩm nào.</p>
+}
+else
+{
+    <div class="product-list" style="display: flex; flex-wrap: wrap; gap: 24px;">
+        @foreach (var item in Model)
+        {
+            <div class="product-card">
+                <img src="@item.ImageUrl" alt="@item.Name" class="product-image" />
+                <h3 class="product-title">@item.Name</h3>
+                <p class="product-price">Giá: @item.Price.ToString("N0") VNĐ</p>
+                <p class="product-desc">@item.Description</p>
+                <a class="product-link" href="@Url.Action("Detail", "Product", new { id = item.Id })">Xem chi tiết</a>
+            </div>
+        }
+    </div>
+} 

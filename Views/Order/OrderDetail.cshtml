@@ -1,0 +1,432 @@
+@model Project.Models.DonHang
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+<style>
+    .order-detail-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .order-detail-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .order-info {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .info-item {
+        padding: 10px 0;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #666;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-processing {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .status-shipped {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-delivered {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .order-items {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .order-item {
+        display: flex;
+        align-items: center;
+        padding: 20px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+    }
+
+    .item-image {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-right: 20px;
+    }
+
+    .item-details {
+        flex: 1;
+    }
+
+    .item-name {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .item-price {
+        color: #e74c3c;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .item-quantity {
+        color: #666;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .item-total {
+        font-size: 18px;
+        font-weight: bold;
+        color: #e74c3c;
+        text-align: right;
+    }
+
+    .order-summary {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+        font-size: 20px;
+        font-weight: bold;
+        color: #e74c3c;
+    }
+
+    .action-buttons {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        margin: 0 10px;
+        transition: transform 0.2s;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-danger {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .alert-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .status-waiting-payment {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .payment-info {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+        border-left: 4px solid #007bff;
+    }
+
+    .payment-info h4 {
+        color: #007bff;
+        margin-bottom: 15px;
+        font-size: 18px;
+    }
+
+    .payment-info p {
+        margin: 8px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .payment-info strong {
+        color: #333;
+    }
+
+    .qr-code-display {
+        background: white;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        margin: 20px 0;
+        font-size: 18px;
+        color: #666;
+        font-weight: bold;
+    }
+</style>
+
+<div class="order-detail-container">
+    <div class="order-detail-header">
+        <h1>📋 Chi tiết đơn hàng #@Model.Id</h1>
+        <p>Thông tin chi tiết về đơn hàng của bạn</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="order-info">
+        <h3>📋 Thông tin đơn hàng</h3>
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Mã đơn hàng</div>
+                <div class="info-value">#@Model.Id</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Ngày đặt</div>
+                <div class="info-value">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Trạng thái</div>
+                <div class="info-value">
+                    @if (Model.TrangThai == "Chờ thanh toán")
+                    {
+                        <span class="status-badge status-waiting-payment">
+                            @Model.TrangThai
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="status-badge status-@Model.TrangThai.ToLower().Replace(" ", "")">
+                            @Model.TrangThai
+                        </span>
+                    }
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Tổng tiền</div>
+                <div class="info-value" style="color: #e74c3c; font-weight: bold; font-size: 18px;">
+                    @Model.TongTien.ToString("N0")₫
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Số điện thoại</div>
+                <div class="info-value">@Model.SoDienThoai</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Địa chỉ giao hàng</div>
+                <div class="info-value">@Model.DiaChiGiaoHang</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Phương thức thanh toán</div>
+                <div class="info-value">
+                    @if (Model.PhuongThucThanhToan == "Tiền mặt")
+                    {
+                        <span style="color: #28a745;">💵 @Model.PhuongThucThanhToan (COD)</span>
+                    }
+                    else
+                    {
+                        <span style="color: #007bff;">🏦 @Model.PhuongThucThanhToan</span>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        @if (!string.IsNullOrEmpty(Model.GhiChu))
+        {
+            <div class="info-item" style="margin-top: 20px;">
+                <div class="info-label">Ghi chú</div>
+                <div class="info-value">@Model.GhiChu</div>
+            </div>
+        }
+    </div>
+
+    <div class="order-items">
+        <h3>🛍️ Sản phẩm đã đặt</h3>
+        
+        @foreach (var item in Model.ChiTietDonHangs)
+        {
+            <div class="order-item">
+                <img src="@item.Product?.ImageUrl" alt="@item.Product?.Name" class="item-image">
+                <div class="item-details">
+                    <div class="item-name">@item.Product?.Name</div>
+                    <div class="item-price">@item.GiaBan.ToString("N0")₫</div>
+                    <div class="item-quantity">Số lượng: @item.SoLuong</div>
+                </div>
+                <div class="item-total">
+                    @((item.GiaBan * item.SoLuong).ToString("N0"))₫
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.PhuongThucThanhToan == "Ngân hàng" && Model.TrangThai == "Chờ thanh toán")
+    {
+        <div class="payment-info">
+            <h4>🏦 Thông tin thanh toán chuyển khoản</h4>
+            <div class="qr-code-display">
+                <img src="~/Hinhanh/QR.jpg" alt="QR Code Thanh Toán" style="width: 100%; max-width: 300px; height: auto; border-radius: 8px; border: 2px solid #ddd;">
+            </div>
+            <p><strong>Ngân hàng:</strong> Vietcombank</p>
+            <p><strong>Chủ tài khoản:</strong> DINH ANH KHOA</p>
+            <p><strong>Số tài khoản:</strong> 777726112005</p>
+            <p><strong>Số tiền:</strong> @Model.TongTien.ToString("N0")₫</p>
+            <p><strong>Nội dung:</strong> Thanh toan don hang #@Model.Id</p>
+            <p style="margin-top: 15px; color: #007bff; font-weight: bold;">
+                ⚠️ Vui lòng thanh toán để đơn hàng được xử lý nhanh chóng!
+            </p>
+        </div>
+    }
+
+    <div class="order-summary">
+        <h3>💰 Tóm tắt thanh toán</h3>
+        
+        <div class="summary-row">
+            <span>Tạm tính:</span>
+            <span>@Model.TongTien.ToString("N0")₫</span>
+        </div>
+        
+        <div class="summary-row">
+            <span>Phí vận chuyển:</span>
+            <span>Miễn phí</span>
+        </div>
+        
+        <div class="summary-row">
+            <span>Tổng cộng:</span>
+            <span>@Model.TongTien.ToString("N0")₫</span>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <a href="/Order/MyOrders" class="btn btn-secondary">
+            ← Quay lại danh sách
+        </a>
+        
+        @if (Model.TrangThai == "Chờ xử lý" || Model.TrangThai == "Chờ thanh toán")
+        {
+            <form method="post" action="/Order/CancelOrder" style="display: inline;">
+                <input type="hidden" name="orderId" value="@Model.Id">
+                <button type="submit" class="btn btn-danger" 
+                        onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                    ❌ Hủy đơn hàng
+                </button>
+            </form>
+        }
+        
+        <a href="/Product/Index" class="btn btn-primary">
+            🛒 Tiếp tục mua sắm
+        </a>
+    </div>
+</div> 

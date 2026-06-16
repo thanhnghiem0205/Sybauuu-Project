@@ -1,0 +1,214 @@
+@model Project.Models.NguoiDung
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+    <div class="card shadow-lg w-100" style="max-width: 500px;">
+        <div class="card-body">
+            @{
+                decimal tongChiTieu = ViewBag.TongChiTieu ?? 0;
+                var rank = Project.Models.LoyaltyHelper.GetRank(tongChiTieu);
+                var rankName = Project.Models.LoyaltyHelper.GetRankName(rank);
+                var rankBadge = Project.Models.LoyaltyHelper.GetRankBadge(rank);
+                var rankColor = Project.Models.LoyaltyHelper.GetRankColor(rank);
+            }
+            <div class="text-center mb-4 p-3 rounded" style="background-color: @rankColor; color: #333; border: 2px solid rgba(0,0,0,0.1);">
+                <div style="font-size: 3rem;">@rankBadge</div>
+                <h4 class="fw-bold mb-0">Hạng: @rankName</h4>
+                <small class="text-muted">Tổng tích lũy: @tongChiTieu.ToString("N0")₫</small>
+            </div>
+
+            <h2 class="text-center mb-4">Thông tin cá nhân</h2>
+            
+            @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @ViewBag.ErrorMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label">Họ và tên</label>
+                    <input name="HoTen" class="form-control" value="@(ViewBag.HoTen ?? Model.HoTen)" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input name="Email" class="form-control" value="@Model.Email" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số điện thoại</label>
+                    <input id="SoDienThoai" name="SoDienThoai" class="form-control" value="@(ViewBag.SoDienThoai ?? Model.SoDienThoai ?? "")" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Địa chỉ</label>
+                    <input name="DiaChi" class="form-control" value="@(ViewBag.DiaChi ?? Model.DiaChi ?? "")" />
+                </div>
+                
+                <!-- Password Change Section -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <strong>Đổi mật khẩu (không bắt buộc)</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Mật khẩu hiện tại</label>
+                            <input id="CurrentPassword" name="CurrentPassword" type="password"
+                                   class="form-control"
+                                   placeholder="Nhập mật khẩu hiện tại để xác nhận" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mật khẩu mới</label>
+                            <input id="Password" name="Password" type="password"
+                                   class="form-control"
+                                   placeholder="Nhập mật khẩu mới" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Xác nhận mật khẩu mới</label>
+                            <input id="ConfirmPassword" name="ConfirmPassword" type="password"
+                                   class="form-control"
+                                   placeholder="Nhập lại mật khẩu mới" />
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">Lưu thay đổi</button>
+                <a href="/" class="btn btn-secondary w-100 mt-2">Quay lại trang chủ</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const form = document.querySelector('post');
+
+            const phone = document.getElementById('SoDienThoai');
+            const password = document.getElementById('Password');
+            const confirm = document.getElementById('ConfirmPassword');
+
+            // Không cho nhập dấu cách
+            function removeSpaces(input) {
+                input.addEventListener('input', function () {
+                    this.value = this.value.replace(/\s/g, '');
+                });
+            }
+
+            removeSpaces(password);
+            removeSpaces(confirm);
+
+            // Kiểm tra mật khẩu mạnh
+            function validatePassword() {
+
+                // Không nhập mật khẩu mới => bỏ qua
+                if (password.value.trim() === '') {
+                    password.setCustomValidity('');
+                    password.style.borderColor = '';
+                    return;
+                }
+
+                const hasUpper = /[A-Z]/.test(password.value);
+                const hasLower = /[a-z]/.test(password.value);
+                const hasNumber = /[0-9]/.test(password.value);
+                const hasSpecial = /[!@@#$%^&*(),.?":{}|<>]/.test(password.value);                
+
+                if (!hasUpper || !hasLower || !hasNumber || !hasSpecial) {
+                    password.setCustomValidity(
+                        'Mật khẩu phải có chữ hoa, chữ thường, số và ký tự đặc biệt'
+                    );
+                    password.style.borderColor = '#dc3545';
+                } else {
+                    password.setCustomValidity('');
+                    password.style.borderColor = '#28a745';
+                }
+            }
+
+            // Kiểm tra xác nhận mật khẩu
+            function checkPasswordMatch() {
+
+                if (confirm.value === '') {
+                    confirm.setCustomValidity('');
+                    confirm.style.borderColor = '';
+                    return;
+                }
+
+                if (password.value !== confirm.value) {
+                    confirm.setCustomValidity('Mật khẩu xác nhận không khớp');
+                    confirm.style.borderColor = '#dc3545';
+                } else {
+                    confirm.setCustomValidity('');
+                    confirm.style.borderColor = '#28a745';
+                }
+            }
+             
+            password.addEventListener('input', validatePassword);
+            password.addEventListener('input', checkPasswordMatch);
+            confirm.addEventListener('input', checkPasswordMatch);
+
+            // Chỉ cho nhập số điện thoại
+            phone.addEventListener('input', function () {
+
+                this.value = this.value.replace(/\D/g, '');
+
+                if (this.value.length > 0) {
+
+                    const valid =
+                        this.value.length >= 10 &&
+                        this.value.length <= 11;
+
+                    if (!valid) {
+                        this.setCustomValidity(
+                            'Số điện thoại phải có từ 10 đến 11 chữ số'
+                        );
+                        this.style.borderColor = '#dc3545';
+                    } else {
+                        this.setCustomValidity('');
+                        this.style.borderColor = '#28a745';
+                    }
+                } else {
+                    this.setCustomValidity('');
+                    this.style.borderColor = '';
+                }
+            });
+
+            // Kiểm tra khi submit
+            form.addEventListener('submit', function (e) {
+
+                // Nếu người dùng muốn đổi mật khẩu
+                if (password.value.trim() !== '') {
+
+                    const hasUpper = /[A-Z]/.test(password.value);
+                    const hasLower = /[a-z]/.test(password.value);
+                    const hasNumber = /[0-9]/.test(password.value);
+                    const hasSpecial = /[!@@#$%^&*(),.?":{}|<>]/.test(password.value);                    
+
+                    if (!hasUpper || !hasLower || !hasNumber || !hasSpecial) {
+                        e.preventDefault();
+                        alert('Mật khẩu phải có chữ hoa, chữ thường, số và ký tự đặc biệt');
+                        return false;
+                    }
+
+                    if (password.value !== confirm.value) {
+                        e.preventDefault();
+                        alert('Mật khẩu xác nhận không khớp!');
+                        return false;
+                    }
+                }
+            });
+        });
+    </script>
+} 

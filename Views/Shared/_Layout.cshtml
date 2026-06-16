@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shop bán đồ điện tử</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/TrangHome.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reviews.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <!-- ✅ Header -->
+    <header>
+        <div class="logo">
+            <a href="/Home/TrangHome">SHOP ĐIỆN TỬ</a>
+        </div>
+
+        <div class="search-bar">
+            <form asp-controller="Product" asp-action="Search" method="get" style="display:inline;">
+                <input type="text" name="keyword" placeholder="Tìm kiếm sản phẩm..." class="form-control d-inline-block" style="width: 250px; display: inline-block;" />
+                <button type="submit" class="btn btn-primary ms-2">Tìm kiếm</button>
+            </form>
+        </div>
+
+        <div class="actions">
+            <a href="/Cart/Index" class="action-link">🛒 Giỏ hàng</a>
+            <span class="separator">|</span>
+
+            @if (User.Identity.IsAuthenticated)
+            {
+                <span class="action-link">
+                    @if (User.IsInRole("admin"))
+                    {
+                        <a href="/Admin/Accounts/Profile" style="text-decoration:none; color:inherit;">
+                            <span>&#128100;</span> @(User.Identity?.Name ?? "Admin") <span style="color: #d70018; font-weight: bold;">(Admin)</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/Account/Profile" style="text-decoration:none; color:inherit;">
+                            <span>&#128100;</span> @(User.Identity?.Name ?? "User")
+                        </a>
+                    }
+                </span>
+                <span class="separator">|</span>
+                
+                @if (User.IsInRole("admin"))
+                {
+                    <a href="/Admin" class="action-link">⚙️ Trang Admin</a>
+                    <span class="separator">|</span>
+                }
+                
+                <a href="/Order/MyOrders" class="action-link">📋 Đơn hàng</a>
+                <span class="separator">|</span>
+                <a href="/Account/Logout" class="action-link">🚪 Đăng xuất</a>
+            }
+            else
+            {
+                <a href="/Account/Login" class="action-link"><span>&#128100;</span> Đăng nhập</a>
+                <span class="separator">|</span>
+                <a href="/Account/Register" class="action-link">📝 Đăng ký</a>
+            }
+        </div>
+    </header>
+
+	<!-- ✅ Menu -->
+
+    <!-- ✅ Nội dung trang -->
+    <div class="wrapper">
+        <div class="container">
+            <main role="main" class="pb-3">
+                <!-- Hiển thị thông báo thành công -->
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success" style="background-color: #d4edda; color: #155724; padding: 12px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
+                        ✅ @TempData["Success"]
+                    </div>
+                }
+                
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- ✅ Footer Hiện Đại -->
+    <footer class="modern-footer">
+        <div class="footer-top">
+            <div class="footer-container">
+                <div class="footer-grid">
+                    <!-- Cột 1: Giới thiệu -->
+                    <div class="footer-col">
+                        <div class="footer-logo">SHOP ĐIỆN TỬ</div>
+                        <p class="footer-desc">
+                            Hệ thống bán lẻ điện thoại, laptop, phụ kiện chính hãng giá tốt nhất. Chúng tôi cam kết mang lại trải nghiệm mua sắm tuyệt vời cho khách hàng.
+                        </p>
+                    </div>
+
+                    <!-- Cột 2: Chính sách -->
+                    <div class="footer-col">
+                        <h4 class="col-title">Chính sách hỗ trợ</h4>
+                        <ul class="footer-links">
+                            <li><a href="#">Chính sách bảo hành</a></li>
+                            <li><a href="#">Chính sách đổi trả</a></li>
+                            <li><a href="#">Giao hàng & Thanh toán</a></li>
+                            <li><a href="#">Bảo mật thông tin</a></li>
+                            <li><a href="#">Câu hỏi thường gặp</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Cột 3: Danh mục -->
+                    <div class="footer-col">
+                        <h4 class="col-title">Danh mục nổi bật</h4>
+                        <ul class="footer-links">
+                            <li><a href="/Product/Category?categoryId=1">Điện thoại di động</a></li>
+                            <li><a href="/Product/Category?categoryId=2">Laptop giá rẻ</a></li>
+                            <li><a href="/Product/Category?categoryId=3">Máy tính bảng</a></li>
+                            <li><a href="/Product/Category?categoryId=4">Phụ kiện công nghệ</a></li>
+                            <li><a href="/Product/Index">Tất cả sản phẩm</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Cột 4: Liên hệ -->
+                    <div class="footer-col">
+                        <h4 class="col-title">Kết nối với chúng tôi</h4>
+                        <div class="contact-item">
+                            <i class="fas fa-phone-alt"></i>
+                            <div>
+                                <span>Hotline hỗ trợ (8:00 - 22:00)</span>
+                                <strong>1900 123 456</strong>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <span>Email góp ý, phản hồi</span>
+                                <strong>lephamthanhdanh@gmail.com</strong>
+                            </div>
+                        </div>
+                        <div class="social-wrapper">
+                            <span>Theo dõi tại:</span>
+                            <div class="social-box">
+                                <a href="#" class="fb"><i class="fab fa-facebook-f"></i></a>
+                                <a href="#" class="ins"><i class="fab fa-instagram"></i></a>
+                                <a href="#" class="yt"><i class="fab fa-youtube"></i></a>
+                                <a href="#" class="tt"><i class="fab fa-tiktok"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-container">
+                <div class="bottom-flex">
+                    <p>&copy; 2025 <strong>SHOP ĐIỆN TỬ</strong>. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,87 @@
+@model List<Project.Models.Product>
+@{
+    Layout = "_Layout";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div style="background-color: #d4edda; color: #155724; padding: 12px; border-radius: 6px; margin: 20px auto; text-align: center; font-weight: bold; max-width: 600px;">
+        @TempData["Message"]
+    </div>
+}
+
+<!-- Banner -->
+<div class="banner-carousel">
+    <div class="slides active">
+        <img src="/Hinhanh/banner.jpg" alt="Banner 1">
+    </div>
+    <div class="slides">
+        <img src="/Hinhanh/banner2.jpg" alt="Banner 2">
+    </div>
+    <div class="slides">
+        <img src="/Hinhanh/banner3.jpg" alt="Banner 3">
+    </div>
+    <div class="slides">
+        <img src="/Hinhanh/banner4.jpg" alt="Banner 4">
+    </div>
+    <button class="prev" onclick="changeSlide(-1)">&#10094;</button>
+    <button class="next" onclick="changeSlide(1)">&#10095;</button>
+</div>
+
+<!-- Danh mục sản phẩm -->
+<div class="section-title">Sản phẩm nổi bật</div>
+<div style="text-align: center; margin-bottom: 20px;">
+    <a href="/Product/Index" style="background: #d70018; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: bold;">
+        🛒 Xem tất cả sản phẩm
+    </a>
+</div>
+<div class="product-grid">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var product in Model)
+        {
+            <a href="/Product/Detail/@product.Id" style="text-decoration: none; color: inherit;">
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="@product.ImageUrl" class="fixed-product-img" alt="@product.Name" />
+                    </div>
+                    <div>@product.Name</div>
+                    <div style="color:red;">@product.Price.ToString("N0")₫</div>
+                </div>
+            </a>
+        }
+    }
+    else
+    {
+        <div style="text-align: center; padding: 40px; color: #666;">
+            <p>Chưa có sản phẩm nào để hiển thị.</p>
+            <p>Hãy thêm sản phẩm mới trong trang quản trị!</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.slides');
+
+        function showSlide(n) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === n);
+            });
+        }
+
+        function changeSlide(n) {
+            slideIndex = (slideIndex + n + slides.length) % slides.length;
+            showSlide(slideIndex);
+        }
+
+        function autoSlide() {
+            slideIndex = (slideIndex + 1) % slides.length;
+            showSlide(slideIndex);
+        }
+
+        showSlide(slideIndex);
+        setInterval(autoSlide, 5000);
+    </script>
+}

@@ -1,0 +1,242 @@
+@model Project.ViewModels.DanhGiaViewModel
+
+@{
+    ViewData["Title"] = "Đánh giá sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .review-container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .review-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .review-header h2 {
+            color: #d70018;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .product-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .star {
+            font-size: 30px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #ffd700;
+        }
+
+        .star.selected {
+            color: #ffd700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #d70018;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(to right, #d70018, #ff4d4d);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-cancel {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn-cancel:hover {
+            background-color: #5a6268;
+            color: white;
+            text-decoration: none;
+        }
+
+        .validation-error {
+            color: #d70018;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .rating-description {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+        }
+    </style>
+}
+
+<div class="review-container">
+    <div class="review-header">
+        <h2>Đánh giá sản phẩm</h2>
+        <p>Chia sẻ trải nghiệm của bạn về sản phẩm này</p>
+    </div>
+
+    <div class="product-info">
+        <strong>Sản phẩm:</strong> @Model.ProductName
+    </div>
+
+    <form asp-action="Create" method="post">
+        <input type="hidden" asp-for="ProductId" />
+        <input type="hidden" asp-for="ProductName" />
+
+        <div class="form-group">
+            <label class="form-label">Đánh giá của bạn</label>
+            <div class="star-rating" id="starRating">
+                <span class="star" data-rating="1">★</span>
+                <span class="star" data-rating="2">★</span>
+                <span class="star" data-rating="3">★</span>
+                <span class="star" data-rating="4">★</span>
+                <span class="star" data-rating="5">★</span>
+            </div>
+            <input type="hidden" asp-for="SoSao" id="selectedRating" />
+            <div class="rating-description" id="ratingDescription">
+                Chọn số sao để đánh giá
+            </div>
+            <span asp-validation-for="SoSao" class="validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="NoiDung">Nội dung đánh giá</label>
+            <textarea asp-for="NoiDung" class="form-control" 
+                      placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm này..."></textarea>
+            <span asp-validation-for="NoiDung" class="validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn-submit">Gửi đánh giá</button>
+        </div>
+
+        <div class="form-group">
+            <a href="@Url.Action("Detail", "Product", new { id = Model.ProductId })" class="btn-cancel">
+                Hủy bỏ
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const stars = document.querySelectorAll('.star');
+        const selectedRatingInput = document.getElementById('selectedRating');
+        const ratingDescription = document.getElementById('ratingDescription');
+        
+        const descriptions = {
+            1: "Rất không hài lòng",
+            2: "Không hài lòng", 
+            3: "Bình thường",
+            4: "Hài lòng",
+            5: "Rất hài lòng"
+        };
+
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                selectedRatingInput.value = rating;
+                
+                // Cập nhật hiển thị sao
+                stars.forEach((s, index) => {
+                    if (index < rating) {
+                        s.classList.add('selected');
+                        s.classList.remove('active');
+                    } else {
+                        s.classList.remove('selected', 'active');
+                    }
+                });
+                
+                // Cập nhật mô tả
+                ratingDescription.textContent = descriptions[rating];
+            });
+
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                stars.forEach((s, index) => {
+                    if (index < rating) {
+                        s.classList.add('active');
+                    } else {
+                        s.classList.remove('active');
+                    }
+                });
+            });
+
+            star.addEventListener('mouseleave', function() {
+                stars.forEach(s => {
+                    s.classList.remove('active');
+                });
+            });
+        });
+    </script>
+} 

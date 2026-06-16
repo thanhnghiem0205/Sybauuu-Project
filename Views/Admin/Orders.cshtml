@@ -1,0 +1,73 @@
+@model List<Project.Models.DonHang>
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="@Url.Action("Index", "Admin")" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+    <h2 class="mb-0">Quản lý đơn hàng</h2>
+    <div></div> <!-- Empty div for flex spacing -->
+</div>
+<form method="get">
+    <label>Lọc trạng thái: </label>
+    <select name="status" onchange="this.form.submit()">
+        <option value="" selected="@(string.IsNullOrEmpty(ViewBag.Status) ? "selected" : null)">Tất cả</option>
+        <option value="Chờ xử lý" selected="@(ViewBag.Status == "Chờ xử lý" ? "selected" : null)">Chờ xử lý</option>
+        <option value="Đến nhận hàng" selected="@(ViewBag.Status == "Đến nhận hàng" ? "selected" : null)">Đến nhận hàng</option>
+        <option value="Đã hoàn thành" selected="@(ViewBag.Status == "Đã hoàn thành" ? "selected" : null)">Đã hoàn thành</option>
+        <option value="Đã hủy" selected="@(ViewBag.Status == "Đã hủy" ? "selected" : null)">Đã hủy</option>
+    </select>
+</form>
+<table class="table table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>Mã ĐH</th>
+            <th>Khách hàng</th>
+            <th>Ngày đặt</th>
+            <th>Trạng thái</th>
+            <th>Tổng tiền</th>
+            <th>Thanh toán</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach(var order in Model)
+    {
+        <tr>
+            <td>@order.Id</td>
+            <td>@order.NguoiDungId</td>
+            <td>@order.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@order.TrangThai</td>
+            <td>@order.TongTien.ToString("N0") đ</td>
+            <td>
+                @if (order.PhuongThucThanhToan == "Tiền mặt")
+                {
+                    <span class="badge bg-success">💵 Tiền mặt</span>
+                }
+                else
+                {
+                    <span class="badge bg-primary">🏦 Ngân hàng</span>
+                }
+            </td>
+            <td>
+                <a class="btn btn-info btn-sm" href="@Url.Action("OrderDetail", "Admin", new { id = order.Id })">Chi tiết</a>
+                @if(order.TrangThai == "Chờ xử lý")
+                {
+                    <form asp-action="ApproveOrder" asp-controller="Admin" method="post" style="display:inline">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <button type="submit" class="btn btn-success btn-sm">Duyệt</button>
+                    </form>
+                }
+                else if(order.TrangThai == "Đến nhận hàng")
+                {
+                    <form asp-action="CompleteOrder" asp-controller="Admin" method="post" style="display:inline">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm">Xác nhận thanh toán</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table> 

@@ -1,0 +1,182 @@
+@page "{id:int}"
+@model Project.Pages.Admin.Products.EditModel
+@{
+    ViewData["Title"] = "Chỉnh sửa sản phẩm";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+    <div class="card shadow-lg w-100" style="max-width: 600px;">
+        <div class="card-body">
+            <h2 class="text-center mb-4">Chỉnh sửa sản phẩm</h2>
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">@Model.ErrorMessage</div>
+            }
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" name="Product.Id" value="@Model.Product.Id" />
+                
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm</label>
+                    <input name="Product.Name" value="@Model.Product.Name" class="form-control" required />
+                    <span asp-validation-for="Product.Name" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea name="Product.Description" class="form-control" rows="4">@Model.Product.Description</textarea>
+                    <span asp-validation-for="Product.Description" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Giá</label>
+                    <input name="Product.Price" value="@Model.Product.Price" class="form-control" type="number" min="0" step="0.01" required />
+                    <span asp-validation-for="Product.Price" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Số lượng</label>
+                    <input name="Product.Stock" value="@Model.Product.Stock" class="form-control" type="number" min="0" required />
+                    <span asp-validation-for="Product.Stock" class="text-danger"></span>
+                </div>
+                
+                <!-- Image Upload Section -->
+                <div class="mb-3">
+                    <label class="form-label">Ảnh sản phẩm</label>
+                    
+                    @if (!string.IsNullOrEmpty(Model.Product.ImageUrl))
+                    {
+                        <div class="mb-2">
+                            <img src="@Model.Product.ImageUrl" style="max-width: 150px; max-height: 150px; border: 1px solid #ddd; border-radius: 4px;" />
+                            <p class="text-muted mt-1">Ảnh hiện tại</p>
+                        </div>
+                    }
+                    
+                    <div class="mb-2">
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="imageOption" id="uploadOption" value="upload" checked>
+                            <label class="btn btn-outline-primary" for="uploadOption">📁 Thay đổi ảnh</label>
+                            
+                            <input type="radio" class="btn-check" name="imageOption" id="urlOption" value="url">
+                            <label class="btn btn-outline-primary" for="urlOption">🔗 Dùng URL</label>
+                            
+                            <input type="radio" class="btn-check" name="imageOption" id="keepOption" value="keep">
+                            <label class="btn btn-outline-secondary" for="keepOption">✓ Giữ ảnh cũ</label>
+                        </div>
+                    </div>
+                    
+                    <!-- File Upload Option -->
+                    <div id="uploadSection">
+                        <input type="file" name="ImageFile" class="form-control" accept="image/*" onchange="previewImage(this)" />
+                        <small class="text-muted">Chọn file ảnh mới (JPG, PNG, GIF). Tối đa 5MB</small>
+                        <div id="imagePreview" style="margin-top: 10px;"></div>
+                    </div>
+                    
+                    <!-- URL Option -->
+                    <div id="urlSection" style="display: none;">
+                        <input name="Product.ImageUrl" value="@Model.Product.ImageUrl" class="form-control" placeholder="Nhập URL ảnh..." />
+                        <small class="text-muted">VD: https://example.com/image.jpg</small>
+                    </div>
+                    
+                    <!-- Keep current image (hidden input) -->
+                    <div id="keepSection" style="display: none;">
+                        <input type="hidden" name="Product.ImageUrl" value="@Model.Product.ImageUrl" />
+                        <p class="text-success">Sẽ giữ ảnh hiện tại</p>
+                    </div>
+                    
+                    <span asp-validation-for="Product.ImageUrl" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Danh mục</label>
+                    <select name="Product.CategoryId" class="form-control" required>
+                        <option value="">-- Chọn danh mục --</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <option value="@cat.Id" selected="@(cat.Id == Model.Product.CategoryId)">@cat.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Product.CategoryId" class="text-danger"></span>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">Lưu thay đổi</button>
+                <a href="/Admin/Products" class="btn btn-secondary w-100 mt-2">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Switch between upload, URL, and keep options
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadOption = document.getElementById('uploadOption');
+    const urlOption = document.getElementById('urlOption');
+    const keepOption = document.getElementById('keepOption');
+    const uploadSection = document.getElementById('uploadSection');
+    const urlSection = document.getElementById('urlSection');
+    const keepSection = document.getElementById('keepSection');
+    
+    uploadOption.addEventListener('change', function() {
+        if (this.checked) {
+            uploadSection.style.display = 'block';
+            urlSection.style.display = 'none';
+            keepSection.style.display = 'none';
+        }
+    });
+    
+    urlOption.addEventListener('change', function() {
+        if (this.checked) {
+            uploadSection.style.display = 'none';
+            urlSection.style.display = 'block';
+            keepSection.style.display = 'none';
+        }
+    });
+    
+    keepOption.addEventListener('change', function() {
+        if (this.checked) {
+            uploadSection.style.display = 'none';
+            urlSection.style.display = 'none';
+            keepSection.style.display = 'block';
+        }
+    });
+});
+
+// Preview uploaded image
+function previewImage(input) {
+    const preview = document.getElementById('imagePreview');
+    preview.innerHTML = '';
+    
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        
+        // Check file size (5MB max)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File quá lớn! Vui lòng chọn file nhỏ hơn 5MB.');
+            input.value = '';
+            return;
+        }
+        
+        // Check file type
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('Định dạng file không hỗ trợ! Vui lòng chọn file JPG, PNG hoặc GIF.');
+            input.value = '';
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `
+                <div class="mt-2">
+                    <img src="${e.target.result}" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; border-radius: 4px;" />
+                    <p class="text-success mt-1"><i class="fas fa-check"></i> Ảnh mới đã chọn: ${file.name}</p>
+                </div>
+            `;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+</script> 
